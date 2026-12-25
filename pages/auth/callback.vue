@@ -14,53 +14,50 @@
 </template>
 
 <script setup lang="ts">
-  definePageMeta({ 
-    layout: 'auth' 
-  })
+definePageMeta({ layout: 'auth' })
 
-  const route = useRoute()
-  const supabase = useSupabaseClient()
-  const { t } = useI18n()
+const route = useRoute()
+const supabase = useSupabaseClient()
+const { t } = useI18n()
 
-  const loading = ref(true)
-  const errorMessage = ref(t('auth.oauth_failed'))
+const loading = ref(true)
+const errorMessage = ref(t('auth.oauth_failed'))
 
-  onMounted(async () => {
-    try {
-      const oauthError =
-        typeof route.query.error_description === 'string'
-          ? route.query.error_description
-          : ''
+onMounted(async () => {
+  try {
+    const oauthError =
+      typeof route.query.error_description === 'string'
+        ? route.query.error_description
+        : ''
 
-      if (oauthError) throw new Error(oauthError)
+    if (oauthError) throw new Error(oauthError)
 
-      // Wait for Supabase authentication initialization
-      const { data, error } = await supabase.auth.getSession()
+    const { data, error } = await supabase.auth.getSession()
 
-      if (error) throw error
+    if (error) throw error
 
-      if (!data.session) {
-        throw new Error(t('auth.oauth_failed'))
-      }
-
-      const requestedPath =
-        typeof route.query.next === 'string'
-          ? route.query.next
-          : '/'
-
-      const nextPath =
-        requestedPath.startsWith('/') &&
-        !requestedPath.startsWith('//') &&
-        !requestedPath.includes('\\')
-          ? requestedPath
-          : '/'
-
-      await navigateTo(nextPath, { replace: true })
-    } catch (error: any) {
-      errorMessage.value =
-        error?.message || t('auth.oauth_failed')
-
-      loading.value = false
+    if (!data.session) {
+      throw new Error(t('auth.oauth_failed'))
     }
-  })
+
+    const requestedPath =
+      typeof route.query.next === 'string'
+        ? route.query.next
+        : '/'
+
+    const nextPath =
+      requestedPath.startsWith('/') &&
+      !requestedPath.startsWith('//') &&
+      !requestedPath.includes('\\')
+        ? requestedPath
+        : '/'
+
+    await navigateTo(nextPath, { replace: true })
+  } catch (error: any) {
+    errorMessage.value =
+      error?.message || t('auth.oauth_failed')
+
+    loading.value = false
+  }
+})
 </script>

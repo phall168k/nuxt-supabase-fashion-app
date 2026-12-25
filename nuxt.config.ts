@@ -49,6 +49,16 @@ export default defineNuxtConfig({
   supabase: {
     redirect: false,
     types: false,
+    useSsrCookies: true,
+
+    clientOptions: {
+      auth: {
+        flowType: 'pkce',
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    },
   },
   runtimeConfig: {
     bakongApiToken: process.env.NUXT_BAKONG_API_TOKEN,
