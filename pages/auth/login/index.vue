@@ -153,18 +153,32 @@
 
   const handleGoogleAuth = async () => {
     googleLoading.value = true;
+
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: authRedirectUrl('/auth/callback?next=/') },
-      });
-      if (error) throw error;
+        const redirectUrl = new URL(
+            '/auth/callback',
+            window.location.origin,
+        );
+
+        redirectUrl.searchParams.set('next', '/');
+
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: redirectUrl.toString(),
+            },
+        });
+
+        if (error) throw error;
     } catch (error: any) {
-      useNotification(error?.message || t('auth.google_failed'), 'error');
-      googleLoading.value = false;
+        useNotification(
+            error?.message || t('auth.google_failed'),
+            'error',
+        );
+
+        googleLoading.value = false;
     }
   };
-
   const openForgotPassword = () => {
     resetEmail.value = formData.value.email.trim();
     forgotPasswordVisible.value = true;
